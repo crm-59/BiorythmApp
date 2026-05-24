@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioRhythm — Cycle Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep:    #060a12;
+  --bg-panel:   #0b1020;
+  --bg-card:    #0f1825;
+  --bg-card2:   #131e2e;
+  --border:     #1a2840;
+  --border-hi:  #1e4a7a;
+  --text:       #e2eefc;
+  --text-muted: #4d6e8a;
+  --text-dim:   #223044;
+  --accent:     #00d4ff;
+  --accent2:    #0077aa;
+  --critical:   #ff3a3a;
+  --warn:       #ffaa00;
+
+  --c-physical:    #ff4d6d;
+  --c-emotional:   #ffd166;
+  --c-intellectual:#06d6a0;
+  --c-spiritual:   #a78bfa;
+  --c-awareness:   #f97316;
+  --c-intuitive:   #ec4899;
+  --c-aesthetic:   #38bdf8;
+  --c-average:     #e2eefc;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Rajdhani',sans-serif;
+  background:var(--bg-deep);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.025) 1px,transparent 1px);
+  background-size:44px 44px;pointer-events:none;
+}
+
+/* ── NAV TABS ── */
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(6,10,18,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.header-inner{
+  max-width:1600px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 32px;gap:24px;flex-wrap:wrap;
+}
+.logo{
+  font-family:'Orbitron',sans-serif;font-size:1.25rem;font-weight:900;
+  letter-spacing:.12em;color:var(--accent);
+  text-shadow:0 0 20px rgba(0,212,255,.45);white-space:nowrap;
+}
+.logo span{color:var(--text)}
+.tagline{font-size:.7rem;letter-spacing:.22em;color:var(--text-muted);text-transform:uppercase}
+
+.tabs{display:flex;gap:4px}
+.tab{
+  padding:7px 18px;border-radius:6px;border:1px solid transparent;
+  font-family:'Orbitron',sans-serif;font-size:.62rem;font-weight:600;
+  letter-spacing:.15em;text-transform:uppercase;cursor:pointer;
+  color:var(--text-muted);background:transparent;
+  transition:all .2s;
+}
+.tab:hover{color:var(--text);border-color:var(--border-hi)}
+.tab.active{
+  color:var(--bg-deep);background:var(--accent);
+  border-color:var(--accent);
+  box-shadow:0 0 16px rgba(0,212,255,.35);
+}
+
+/* ── LAYOUT ── */
+main{
+  position:relative;z-index:5;
+  display:grid;grid-template-columns:300px 1fr;gap:22px;
+  padding:24px 32px;max-width:1600px;margin:0 auto;
+}
+.page{display:none}
+.page.active{display:contents}
+
+/* ── SIDEBAR ── */
+aside{display:flex;flex-direction:column;gap:16px}
+
+.card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:20px;position:relative;overflow:hidden;
+}
+.card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent) 50%,transparent);
+  opacity:.4;
+}
+.card-title{
+  font-family:'Orbitron',sans-serif;font-size:.6rem;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--accent);
+  margin-bottom:16px;
+}
+
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+label{
+  display:block;font-size:.72rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--text-muted);margin-bottom:5px;
+}
+input[type="date"],input[type="number"],input[type="text"]{
+  width:100%;background:var(--bg-panel);border:1px solid var(--border);
+  border-radius:6px;color:var(--text);
+  font-family:'Rajdhani',sans-serif;font-size:.95rem;font-weight:500;
+  padding:8px 11px;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.1);
+}
+input[type="date"]::-webkit-calendar-picker-indicator{
+  filter:invert(.4) sepia(1) saturate(3) hue-rotate(170deg);cursor:pointer;
+}
+
+.range-wrap{display:flex;align-items:center;gap:10px}
+input[type="range"]{
+  flex:1;appearance:none;height:4px;
+  background:var(--border);border-radius:2px;outline:none;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-thumb{
+  appearance:none;width:15px;height:15px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--bg-deep);
+  box-shadow:0 0 8px rgba(0,212,255,.5);transition:transform .15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.25)}
+.range-val{
+  font-family:'Orbitron',sans-serif;font-size:.75rem;
+  color:var(--accent);min-width:44px;text-align:right;
+}
+
+/* cycles */
+.cycles-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cycle-item{
+  display:flex;align-items:center;gap:7px;padding:7px 9px;
+  background:var(--bg-panel);border:1px solid var(--border);
+  border-radius:6px;cursor:pointer;transition:all .2s;user-select:none;
+}
+.cycle-item:hover{border-color:var(--border-hi)}
+.cycle-item input{display:none}
+.cycle-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;transition:box-shadow .2s}
+.cycle-item.active{border-color:var(--border-hi);background:rgba(30,74,122,.2)}
+.cycle-item.active .cycle-dot{box-shadow:0 0 7px currentColor}
+.cycle-name{font-size:.78rem;font-weight:500;letter-spacing:.04em}
+
+/* buttons */
+.btn{
+  width:100%;padding:12px;border:none;border-radius:8px;
+  font-family:'Orbitron',sans-serif;font-size:.7rem;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  color:var(--bg-deep);box-shadow:0 4px 18px rgba(0,212,255,.28);
+}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px);box-shadow:0 6px 26px rgba(0,212,255,.4)}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{
+  background:transparent;color:var(--text-muted);
+  border:1px solid var(--border);margin-top:8px;
+}
+.btn-secondary:hover{border-color:var(--border-hi);color:var(--text)}
+
+/* ── CHART SECTION ── */
+.chart-section{display:flex;flex-direction:column;gap:16px}
+
+.panel-header{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+}
+.panel-title{
+  font-family:'Orbitron',sans-serif;font-size:.7rem;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--text);
+}
+.panel-sub{font-size:.75rem;color:var(--text-muted);letter-spacing:.06em}
+
+.chart-wrap{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;position:relative;
+}
+.chart-wrap::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent) 50%,transparent);opacity:.4;
+}
+.chart-scroll{overflow-x:auto;overflow-y:hidden}
+.chart-scroll::-webkit-scrollbar{height:5px}
+.chart-scroll::-webkit-scrollbar-track{background:var(--bg-panel)}
+.chart-scroll::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:3px}
+canvas#bioChart{display:block}
+
+/* legend */
+.legend-bar{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:16px 20px;
+}
+.legend-row{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:500}
+.legend-line{width:24px;height:3px;border-radius:2px;flex-shrink:0}
+.legend-pct{
+  font-family:'Orbitron',sans-serif;font-size:.68rem;
+  color:var(--text-muted);margin-left:2px;
+}
+
+/* critical legend */
+.critical-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.crit-item{display:flex;align-items:center;gap:7px;font-size:.75rem;color:var(--text-muted)}
+.crit-dot{width:10px;height:10px;border-radius:50%}
+
+/* stats */
+.stats-row{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;
+}
+.stat-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:8px;padding:13px;text-align:center;transition:border-color .2s;
+}
+.stat-card:hover{border-color:var(--border-hi)}
+.stat-label{font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px}
+.stat-value{font-family:'Orbitron',sans-serif;font-size:1.15rem;font-weight:600}
+
+/* ── FORECAST PAGE ── */
+.forecast-section{grid-column:1/-1;display:flex;flex-direction:column;gap:16px}
+.forecast-controls{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:10px;padding:14px 18px;
+}
+.forecast-controls label{margin:0;white-space:nowrap}
+.forecast-controls select{
+  background:var(--bg-panel);border:1px solid var(--border);
+  border-radius:6px;color:var(--text);
+  font-family:'Rajdhani',sans-serif;font-size:.9rem;
+  padding:7px 10px;outline:none;cursor:pointer;
+}
+.forecast-controls select:focus{border-color:var(--accent)}
+
+.forecast-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;
+}
+.forecast-day{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;transition:border-color .2s;
+}
+.forecast-day:hover{border-color:var(--border-hi)}
+.forecast-day.critical{border-color:rgba(255,58,58,.35);background:rgba(255,58,58,.04)}
+.forecast-day.peak{border-color:rgba(0,212,255,.25);background:rgba(0,212,255,.03)}
+.fd-date{
+  font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:600;
+  letter-spacing:.12em;margin-bottom:10px;
+}
+.fd-today{color:var(--accent)}
+.fd-normal{color:var(--text-muted)}
+.fd-rows{display:flex;flex-direction:column;gap:5px}
+.fd-row{display:flex;align-items:center;gap:8px}
+.fd-label{font-size:.72rem;color:var(--text-muted);width:80px;flex-shrink:0}
+.fd-bar-wrap{flex:1;height:6px;background:var(--bg-panel);border-radius:3px;overflow:hidden}
+.fd-bar{height:100%;border-radius:3px;transition:width .3s}
+.fd-val{
+  font-family:'Orbitron',sans-serif;font-size:.62rem;
+  min-width:38px;text-align:right;
+}
+.fd-badge{
+  display:inline-block;padding:1px 7px;border-radius:4px;
+  font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;
+  margin-top:8px;
+}
+.fd-badge.critical{background:rgba(255,58,58,.2);color:var(--critical);border:1px solid rgba(255,58,58,.3)}
+.fd-badge.peak{background:rgba(0,212,255,.15);color:var(--accent);border:1px solid rgba(0,212,255,.25)}
+.fd-badge.low{background:rgba(255,170,0,.12);color:var(--warn);border:1px solid rgba(255,170,0,.25)}
+
+/* ── EMPTY STATE ── */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:300px;gap:14px;color:var(--text-dim);
+}
+.empty-icon{font-size:2.8rem;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.38;transform:scale(1.06)}}
+.empty-text{
+  font-family:'Orbitron',sans-serif;font-size:.65rem;
+  letter-spacing:.2em;text-transform:uppercase;
+}
+
+/* ── PDF PRINT ── */
+@media print{
+  body{background:#fff;color:#000}
+  body::before{display:none}
+  header,aside,.tabs,.btn{display:none!important}
+  main{display:block;padding:0}
+  .chart-section,.forecast-section{display:block}
+  .chart-wrap{border:1px solid #ccc;break-inside:avoid}
+  .chart-scroll{overflow:visible}
+  canvas#bioChart{max-width:100%!important;height:auto!important}
+  .legend-bar,.stats-row,.forecast-grid{break-inside:avoid}
+  .forecast-section{margin-top:20px}
+  .stat-card,.forecast-day{border:1px solid #ddd}
+  .stat-value,.fd-val,.legend-pct{color:#000!important}
+  .fd-label,.stat-label{color:#555!important}
+  .card-title,.panel-title,.legend-title{color:#000!important}
+}
+
+@media(max-width:900px){
+  main{grid-template-columns:1fr;padding:14px}
+  .header-inner{padding:12px 16px}
+  .forecast-section{grid-column:1}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="logo">Bio<span>Rhythm</span></div>
+      <div class="tagline">Cycle Intelligence System</div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="chart">⬡ Chart</button>
+      <button class="tab" data-tab="forecast">◈ Forecast</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══════════════════════════════════
+       SHARED SIDEBAR
+  ══════════════════════════════════ -->
+  <aside>
+
+    <div class="card">
+      <div class="card-title">📅 Configuration</div>
+
+      <div class="field">
+        <label>Your Name (optional)</label>
+        <input type="text" id="userName" placeholder="e.g. Carlos" />
+      </div>
+      <div class="field">
+        <label>Date of Birth</label>
+        <input type="date" id="dob" />
+      </div>
+      <div class="field">
+        <label>Chart Start Date</label>
+        <input type="date" id="startDate" />
+      </div>
+      <div class="field">
+        <label>Display Window</label>
+        <div class="range-wrap">
+          <input type="range" id="dayRange" min="7" max="90" value="7" />
+          <span class="range-val" id="rangeLabel">7 days</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔁 Active Cycles</div>
+      <div class="cycles-grid" id="cyclesGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠️ Critical Day Options</div>
+      <div class="field">
+        <label>Show critical crossings</label>
+        <div class="cycle-item active" id="showCritToggle" style="width:fit-content;padding:7px 12px;gap:9px">
+          <span class="cycle-dot" style="background:var(--critical);color:var(--critical);box-shadow:0 0 7px var(--critical)"></span>
+          <span class="cycle-name">Highlight critical days</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="calcBtn">⚡ Generate</button>
+    <button class="btn btn-secondary" id="pdfBtn">⬇ Export PDF Report</button>
+
+  </aside>
+
+  <!-- ══════════════════════════════════
+       CHART TAB
+  ══════════════════════════════════ -->
+  <div class="page active" id="page-chart">
+    <div class="chart-section">
+
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Biorhythm Wave Chart</div>
+          <div class="panel-sub" id="chartSubtitle">Enter birth date and click Generate</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-scroll" id="chartScroll">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">◎</div>
+            <div class="empty-text">Awaiting data input</div>
+          </div>
+          <canvas id="bioChart" style="display:none"></canvas>
+        </div>
+      </div>
+
+      <div class="legend-bar" id="legendBar" style="display:none">
+        <div class="card-title" style="margin-bottom:0">Cycle Legend — Today's Values</div>
+        <div class="legend-row" id="legendRow"></div>
+        <div class="critical-legend">
+          <div class="crit-item"><div class="crit-dot" style="background:var(--critical)"></div>Critical crossing (zero)</div>
+          <div class="crit-item"><div class="crit-dot" style="background:var(--accent);opacity:.6"></div>Today marker</div>
+        </div>
+      </div>
+
+      <div class="stats-row" id="statsRow"></div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       FORECAST TAB
+  ══════════════════════════════════ -->
+  <div class="page" id="page-forecast">
+    <div class="forecast-section">
+
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">◈ Forecast View</div>
+          <div class="panel-sub">Peaks, troughs & critical days at a glance</div>
+        </div>
+      </div>
+
+      <div class="forecast-controls">
+        <label>Forecast window:</label>
+        <select id="forecastDays">
+          <option value="7">Next 7 days</option>
+          <option value="14" selected>Next 14 days</option>
+          <option value="30">Next 30 days</option>
+          <option value="60">Next 60 days</option>
+        </select>
+        <label>Filter:</label>
+        <select id="forecastFilter">
+          <option value="all">All days</option>
+          <option value="critical">Critical only</option>
+          <option value="peak">Peaks only</option>
+          <option value="low">Troughs only</option>
+        </select>
+      </div>
+
+      <div class="empty-state" id="forecastEmpty">
+        <div class="empty-icon">◈</div>
+        <div class="empty-text">Generate chart first</div>
+      </div>
+
+      <div class="forecast-grid" id="forecastGrid" style="display:none"></div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════════ -->
+<script>
+/* ─── CYCLES ─── */
+const CYCLES = [
+  {id:'physical',    label:'Physical',    period:23, color:'#ff4d6d', def:true },
+  {id:'emotional',   label:'Emotional',   period:28, color:'#ffd166', def:true },
+  {id:'intellectual',label:'Intellectual',period:33, color:'#06d6a0', def:true },
+  {id:'spiritual',   label:'Spiritual',   period:53, color:'#a78bfa', def:false},
+  {id:'awareness',   label:'Awareness',   period:48, color:'#f97316', def:false},
+  {id:'intuitive',   label:'Intuitive',   period:38, color:'#ec4899', def:false},
+  {id:'aesthetic',   label:'Aesthetic',   period:43, color:'#38bdf8', def:false},
+  {id:'average',     label:'Average',     period:0,  color:'#e2eefc', def:false},
+];
+
+const state = {
+  selected: new Set(['physical','emotional','intellectual']),
+  showCritical: true,
+  dob: null,
+  start: null,
+  days: 7,
+  generated: false,
+};
+
+/* ─── DEFAULTS ─── */
+const today = new Date(); today.setHours(0,0,0,0);
+const fmt = d => d.toISOString().split('T')[0];
+document.getElementById('startDate').value = fmt(today);
+document.getElementById('dob').max = fmt(today);
+
+/* ─── CYCLE CHECKBOXES ─── */
+const cyclesGrid = document.getElementById('cyclesGrid');
+CYCLES.forEach(c => {
+  const lbl = document.createElement('label');
+  lbl.className = 'cycle-item' + (c.def ? ' active' : '');
+  lbl.innerHTML = `
+    <input type="checkbox" id="cb_${c.id}" ${c.def?'checked':''}>
+    <span class="cycle-dot" style="background:${c.color};color:${c.color}"></span>
+    <span class="cycle-name">${c.label}</span>`;
+  lbl.querySelector('input').addEventListener('change', e => {
+    if (e.target.checked){state.selected.add(c.id);lbl.classList.add('active')}
+    else{state.selected.delete(c.id);lbl.classList.remove('active')}
+  });
+  cyclesGrid.appendChild(lbl);
+});
+
+/* ─── CRITICAL TOGGLE ─── */
+const critToggle = document.getElementById('showCritToggle');
+critToggle.addEventListener('click', () => {
+  state.showCritical = !state.showCritical;
+  critToggle.classList.toggle('active', state.showCritical);
+  critToggle.querySelector('.cycle-dot').style.boxShadow =
+    state.showCritical ? '0 0 7px var(--critical)' : 'none';
+});
+
+/* ─── RANGE ─── */
+const rangeEl = document.getElementById('dayRange');
+const rangeLbl = document.getElementById('rangeLabel');
+rangeEl.addEventListener('input', () => {
+  rangeLbl.textContent = `${rangeEl.value} days`;
+  state.days = parseInt(rangeEl.value);
+});
+
+/* ─── TABS ─── */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    const id = btn.dataset.tab;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+id).classList.add('active');
+    if (id==='forecast' && state.generated) renderForecast();
+  });
+});
+
+/* ─── MATH ─── */
+const daysSince = (dob, date) => (date - dob) / 86400000;
+const bioVal = (dob, date, period) => Math.sin(2*Math.PI*daysSince(dob,date)/period);
+
+const getVal = (dob, date, cycleId, activeCycles) => {
+  if (cycleId === 'average') {
+    if (!activeCycles.length) return 0;
+    return activeCycles.reduce((s,c) => s + bioVal(dob,date,c.period), 0) / activeCycles.length;
+  }
+  const c = CYCLES.find(x=>x.id===cycleId);
+  return bioVal(dob, date, c.period);
+};
+
+/* ─── CRITICAL DAY DETECTION ─── */
+// A critical day = zero crossing between day i-1 and day i for a given cycle
+const isCritical = (dob, date, period) => {
+  const prev = new Date(date.getTime() - 86400000);
+  const v0 = Math.sin(2*Math.PI*daysSince(dob,prev)/period);
+  const v1 = Math.sin(2*Math.PI*daysSince(dob,date)/period);
+  return v0 * v1 < 0; // sign change
+};
+
+/* ─── DRAW CHART ─── */
+function drawChart() {
+  const dobVal = document.getElementById('dob').value;
+  const startVal = document.getElementById('startDate').value;
+  if (!dobVal) { alert('Please enter your date of birth.'); return; }
+
+  state.dob   = new Date(dobVal + 'T00:00:00');
+  state.start = startVal ? new Date(startVal + 'T00:00:00') : new Date();
+  state.start.setHours(0,0,0,0);
+  state.days  = parseInt(rangeEl.value);
+
+  const { dob, start, days } = state;
+
+  const canvas = document.getElementById('bioChart');
+  document.getElementById('emptyState').style.display = 'none';
+  canvas.style.display = 'block';
+
+  const PX = Math.max(55, Math.floor(900 / days));
+  const ML=52, MR=24, MT=44, MB=52;
+  const H = 340;
+  const W = days * PX + ML + MR;
+  canvas.width  = W;
+  canvas.height = H + MT + MB;
+  document.getElementById('chartScroll').style.minHeight = canvas.height + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#0f1825';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  const cx = i => ML + i * PX;
+  const cy = v => MT + H/2 - v * H/2.3;
+
+  /* ── grid h-lines ── */
+  [-1,-0.5,0,0.5,1].forEach(v => {
+    const yp = cy(v);
+    ctx.beginPath();
+    ctx.strokeStyle = v===0 ? 'rgba(0,212,255,.22)' : 'rgba(255,255,255,.04)';
+    ctx.lineWidth   = v===0 ? 1.5 : 1;
+    ctx.setLineDash(v===0 ? [] : [4,5]);
+    ctx.moveTo(ML,yp); ctx.lineTo(W-MR,yp); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(77,110,138,.7)';
+    ctx.font = '500 10px Rajdhani,sans-serif'; ctx.textAlign='right';
+    ctx.fillText((v>0?'+':'')+(v*100).toFixed(0)+'%', ML-6, yp+4);
+  });
+
+  /* ── grid v-lines + dates ── */
+  const skipN = Math.max(1, Math.floor(days/16));
+  for (let i=0; i<=days; i++) {
+    const xp = cx(i);
+    const date = new Date(start.getTime() + i*86400000);
+    ctx.beginPath();
+    ctx.strokeStyle='rgba(255,255,255,.03)'; ctx.lineWidth=1;
+    ctx.moveTo(xp,MT); ctx.lineTo(xp,MT+H); ctx.stroke();
+    if (i%skipN===0) {
+      ctx.fillStyle='rgba(77,110,138,.65)';
+      ctx.font='500 10px Rajdhani,sans-serif'; ctx.textAlign='center';
+      ctx.fillText(date.toLocaleDateString('en-US',{month:'short',day:'numeric'}), xp, MT+H+16);
+    }
+  }
+
+  /* ── critical day bands ── */
+  if (state.showCritical) {
+    const activeCycles = CYCLES.filter(c => c.id!=='average' && state.selected.has(c.id));
+    for (let i=1; i<=days; i++) {
+      const date = new Date(start.getTime() + i*86400000);
+      let hasCrit = false;
+      activeCycles.forEach(c => {
+        if (isCritical(dob, date, c.period)) hasCrit = true;
+      });
+      if (hasCrit) {
+        ctx.fillStyle='rgba(255,58,58,.07)';
+        ctx.fillRect(cx(i)-PX/2, MT, PX, H);
+        // tick at top
+        ctx.fillStyle='rgba(255,58,58,.45)';
+        ctx.fillRect(cx(i)-1, MT, 2, 8);
+      }
+    }
+  }
+
+  /* ── today line ── */
+  const todayOff = Math.round((today - start)/86400000);
+  if (todayOff>=0 && todayOff<=days) {
+    const xt = cx(todayOff);
+    ctx.beginPath();
+    ctx.strokeStyle='rgba(0,212,255,.55)'; ctx.lineWidth=1.5;
+    ctx.setLineDash([5,3]);
+    ctx.moveTo(xt,MT); ctx.lineTo(xt,MT+H); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(0,212,255,.75)';
+    ctx.font='600 9px Orbitron,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('TODAY', xt, MT-14);
+  }
+
+  /* ── draw curves ── */
+  const activeCycles = CYCLES.filter(c => c.id!=='average' && state.selected.has(c.id));
+
+  const drawCurve = (c) => {
+    ctx.beginPath();
+    ctx.strokeStyle = c.color; ctx.lineWidth = 2;
+    ctx.shadowColor = c.color; ctx.shadowBlur = 10;
+    for (let i=0; i<=days; i++) {
+      const date = new Date(start.getTime() + i*86400000);
+      const val = c.id==='average'
+        ? (activeCycles.length ? activeCycles.reduce((s,ac)=>s+bioVal(dob,date,ac.period),0)/activeCycles.length : 0)
+        : bioVal(dob, date, c.period);
+      i===0 ? ctx.moveTo(cx(i),cy(val)) : ctx.lineTo(cx(i),cy(val));
+    }
+    ctx.stroke(); ctx.shadowBlur=0;
+
+    /* critical crossing dots */
+    if (state.showCritical && c.id!=='average') {
+      for (let i=1; i<=days; i++) {
+        const date = new Date(start.getTime() + i*86400000);
+        if (isCritical(dob, date, c.period)) {
+          ctx.beginPath();
+          ctx.arc(cx(i), cy(0), 5, 0, Math.PI*2);
+          ctx.fillStyle='#ff3a3a'; ctx.shadowColor='#ff3a3a'; ctx.shadowBlur=10;
+          ctx.fill(); ctx.shadowBlur=0;
+        }
+      }
+    }
+  };
+
+  activeCycles.forEach(drawCurve);
+  if (state.selected.has('average')) drawCurve(CYCLES.find(c=>c.id==='average'));
+
+  /* ── legend & stats ── */
+  const allActive = CYCLES.filter(c=>state.selected.has(c.id));
+  const legendRow = document.getElementById('legendRow');
+  const statsRow  = document.getElementById('statsRow');
+  legendRow.innerHTML = ''; statsRow.innerHTML = '';
+  document.getElementById('legendBar').style.display='block';
+
+  allActive.forEach(c => {
+    const val = c.id==='average'
+      ? (activeCycles.length ? activeCycles.reduce((s,ac)=>s+bioVal(dob,today,ac.period),0)/activeCycles.length : 0)
+      : bioVal(dob,today,c.period);
+    const pct = Math.round(val*100);
+
+    const li = document.createElement('div');
+    li.className='legend-item';
+    li.innerHTML=`
+      <div class="legend-line" style="background:${c.color};box-shadow:0 0 5px ${c.color}60"></div>
+      <span>${c.label}</span>
+      <span class="legend-pct" style="color:${c.color}">${pct>0?'+':''}${pct}%</span>`;
+    legendRow.appendChild(li);
+
+    const sc = document.createElement('div');
+    sc.className='stat-card';
+    if (pct>30) sc.style.borderColor=c.color+'44';
+    sc.innerHTML=`
+      <div class="stat-label">${c.label}</div>
+      <div class="stat-value" style="color:${c.color}">${pct>0?'+':''}${pct}%</div>`;
+    statsRow.appendChild(sc);
+  });
+
+  /* subtitle */
+  const name = document.getElementById('userName').value.trim();
+  document.getElementById('chartSubtitle').textContent =
+    (name ? name + ' · ' : '') +
+    `Born ${dob.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · ` +
+    `${days}-day window from ${start.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+
+  state.generated = true;
+  document.getElementById('chartScroll').scrollLeft = Math.max(0,(todayOff-1)*PX);
+
+  /* if forecast tab is open, refresh it */
+  if (document.querySelector('.tab.active').dataset.tab==='forecast') renderForecast();
+}
+
+/* ─── FORECAST ─── */
+function renderForecast() {
+  if (!state.generated) return;
+  const { dob } = state;
+  const forecastDays = parseInt(document.getElementById('forecastDays').value);
+  const filter = document.getElementById('forecastFilter').value;
+
+  document.getElementById('forecastEmpty').style.display='none';
+  const grid = document.getElementById('forecastGrid');
+  grid.style.display='grid'; grid.innerHTML='';
+
+  const activeCycles = CYCLES.filter(c => c.id!=='average' && state.selected.has(c.id));
+  const allActive    = CYCLES.filter(c => state.selected.has(c.id));
+
+  for (let i=0; i<forecastDays; i++) {
+    const date = new Date(today.getTime() + i*86400000);
+
+    // per-cycle values
+    const vals = {};
+    allActive.forEach(c => {
+      vals[c.id] = c.id==='average'
+        ? (activeCycles.length ? activeCycles.reduce((s,ac)=>s+bioVal(dob,date,ac.period),0)/activeCycles.length : 0)
+        : bioVal(dob,date,c.period);
+    });
+
+    // critical: any active cycle crosses zero today
+    const hasCritical = activeCycles.some(c => isCritical(dob,date,c.period));
+
+    // peak: average of active cycles > 0.7
+    const avgVal = activeCycles.length
+      ? activeCycles.reduce((s,c)=>s+vals[c.id],0)/activeCycles.length : 0;
+    const isPeak  = avgVal > 0.65;
+    const isTrough= avgVal < -0.65;
+
+    // filter
+    if (filter==='critical' && !hasCritical) continue;
+    if (filter==='peak'     && !isPeak)      continue;
+    if (filter==='low'      && !isTrough)    continue;
+
+    const isToday = i===0;
+    const card = document.createElement('div');
+    card.className = 'forecast-day' +
+      (hasCritical ? ' critical' : isPeak ? ' peak' : '');
+
+    const dateStr = isToday ? 'TODAY' :
+      date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+
+    const rowsHtml = allActive.map(c => {
+      const pct   = Math.round(vals[c.id]*100);
+      const width = Math.abs(pct);
+      const isCrit = c.id!=='average' && isCritical(dob,date,c.period);
+      return `
+        <div class="fd-row">
+          <span class="fd-label">${c.label}</span>
+          <div class="fd-bar-wrap">
+            <div class="fd-bar" style="width:${width}%;background:${isCrit?'#ff3a3a':c.color};box-shadow:${isCrit?'0 0 6px #ff3a3a':'none'}"></div>
+          </div>
+          <span class="fd-val" style="color:${isCrit?'#ff3a3a':c.color}">${pct>0?'+':''}${pct}%</span>
+        </div>`;
+    }).join('');
+
+    const badges = [];
+    if (hasCritical) badges.push(`<span class="fd-badge critical">⚡ Critical Day</span>`);
+    if (isPeak && !hasCritical) badges.push(`<span class="fd-badge peak">▲ Peak</span>`);
+    if (isTrough && !hasCritical) badges.push(`<span class="fd-badge low">▼ Trough</span>`);
+
+    card.innerHTML = `
+      <div class="fd-date ${isToday?'fd-today':'fd-normal'}">${dateStr}</div>
+      <div class="fd-rows">${rowsHtml}</div>
+      <div>${badges.join(' ')}</div>`;
+    grid.appendChild(card);
+  }
+
+  if (!grid.children.length) {
+    grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">◎</div>
+      <div class="empty-text">No days match this filter</div>
+    </div>`;
+  }
+}
+
+/* ─── EVENT WIRING ─── */
+document.getElementById('calcBtn').addEventListener('click', drawChart);
+
+document.getElementById('pdfBtn').addEventListener('click', () => {
+  if (!state.generated) { alert('Please generate the chart first.'); return; }
+  window.print();
+});
+
+document.getElementById('forecastDays').addEventListener('change', () => {
+  if (state.generated) renderForecast();
+});
+document.getElementById('forecastFilter').addEventListener('change', () => {
+  if (state.generated) renderForecast();
+});
+</script>
+</body>
+</html>
